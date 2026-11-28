@@ -1,6 +1,6 @@
-# ERA-Heron示例卡：《蜃湾异闻》
+# ERA-Heron示例卡
 
-[ERA-Heron](https://github.com/Bailuci/ERA-Heron) 的官方示例角色卡。一张能真正玩下去的雾港探索 RPG：自带盖在聊天区上的同层界面，也保留常规楼层状态栏；ERA 的主要能力都对应着一处看得见的玩法，方便照着拆。
+[ERA-Heron](https://github.com/Bailuci/ERA-Heron) 的示例角色卡。自带盖在聊天区上的同层界面，也保留常规楼层状态栏；ERA 的主要能力都对应着一处看得见的玩法，方便照着拆。
 
 - **下载**：[ERA-Heron-Example.png](https://github.com/Bailuci/ERA-Heron-Example/releases/latest/download/ERA-Heron-Example.png)（总是最新一版；历次版本见 [Releases](https://github.com/Bailuci/ERA-Heron-Example/releases)）。导入酒馆后卡名显示为 `ERA-Heron示例卡`。
 - **ERA 制卡规范**：[ERA制卡规范.md](ERA制卡规范.md)，做自己的 ERA 卡时可以对照。
