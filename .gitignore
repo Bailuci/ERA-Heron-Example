@@ -34,3 +34,6 @@ AGENTS.md
 CLAUDE.md
 GEMINI.md
 slash_command.txt
+
+# 上传到 GitHub 发布页用的文件
+release/
