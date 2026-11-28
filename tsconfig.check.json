@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noEmit": true, "skipLibCheck": true },
+  "include": ["@types", "*.d.ts", "util/era.ts", "util/script.ts", "util/common.ts", "src/**/*.ts", "src/**/*.vue"]
+}

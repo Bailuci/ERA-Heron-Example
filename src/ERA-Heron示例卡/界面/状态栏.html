@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      body { margin: 0; background: transparent; font: 13px/1.5 system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+      .sb { color: #e2e9ef; background: #121f2c; border: 1px solid #2b445b; border-radius: 10px; padding: 10px 12px; }
+      .sb.omen { background: #181426; border-color: #4b3d6e; }
+      .sb-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding-bottom: 6px; border-bottom: 1px solid rgba(74, 108, 138, 0.25); }
+      .sb-title { font-family: 'Noto Serif SC', 'SimSun', serif; color: #e8b04b; font-weight: 700; letter-spacing: 0.12em; }
+      .sb.omen .sb-title { color: #d3a7f5; }
+      .sb-badge { padding: 1px 7px; border-radius: 999px; font-size: 11px; background: rgba(74, 138, 168, 0.18); color: #a9d5eb; border: 1px solid rgba(114, 178, 208, 0.35); }
+      .sb.omen .sb-badge { background: #c58ae8; color: #170e28; border-color: transparent; font-weight: 600; }
+      .sb-mode { margin-left: auto; color: #849bb0; font-size: 11.5px; }
+      .sb-row { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 7px; align-items: center; }
+      .sb-pill { padding: 1px 7px; border-radius: 5px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(74, 108, 138, 0.28); font-size: 12px; }
+      .sb-bar { display: inline-block; width: 64px; height: 6px; margin-left: 6px; border-radius: 999px; background: #0a121b; overflow: hidden; vertical-align: middle; }
+      .sb-bar i { display: block; height: 100%; }
+      .sb-hp i { background: #d9776a; }
+      .sb-mind i { background: #7ca2e8; }
+      .sb-oil i { background: #e69d45; }
+      .sb-err { color: #ffb4a8; margin-top: 4px; }
+      details summary { cursor: pointer; color: #849bb0; margin-top: 7px; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <div class="sb" id="xw-sb" data-mode="loading">
+      <div class="sb-head">
+        <span class="sb-title">蜃湾异闻</span>
+        <span class="sb-badge" id="sb-phase">--</span>
+        <span id="sb-time"></span>
+        <span id="sb-sky"></span>
+        <!-- 脚本一启动就改掉这行字; 一直看到它, 说明这段代码没被当成前端界面渲染 (常见于别处的正则留下了没闭合的代码围栏) -->
+        <span class="sb-mode" id="sb-mode">状态栏未渲染</span>
+      </div>
+      <div class="sb-row">
+        <span class="sb-pill" id="sb-area"></span>
+        <span><span id="sb-hp-text"></span><span class="sb-bar sb-hp"><i id="sb-hp-bar"></i></span></span>
+        <span><span id="sb-mind-text"></span><span class="sb-bar sb-mind"><i id="sb-mind-bar"></i></span></span>
+        <span><span id="sb-lamp"></span><span class="sb-bar sb-oil"><i id="sb-oil-bar"></i></span></span>
+        <span class="sb-pill" id="sb-coin"></span>
+        <span id="sb-status"></span>
+      </div>
+      <details>
+        <summary>行囊与任务</summary>
+        <div class="sb-row"><span id="sb-bag"></span></div>
+        <div class="sb-row"><span id="sb-quest"></span></div>
+      </details>
+      <div class="sb-err" id="sb-err"></div>
+    </div>
+    <script>
+      $(async () => {
+        $('#sb-mode').text('读取中');
+        const root = document.getElementById('xw-sb');
+        const self = typeof getCurrentMessageId === 'function' ? getCurrentMessageId() : undefined;
+        const isOld = () => self !== undefined && self < getLastMessageId();
+        const show = value => (value === undefined || value === null || value === '' ? '--' : String(value));
+        const entries = obj => Object.entries(obj || {}).filter(([key]) => !key.startsWith('$'));
+        const bar = (id, value, max) => $(id).css('width', (max > 0 ? Math.min(100, (value / max) * 100) : 0) + '%');
+
+        function render(stat, mode) {
+          const world = stat['世界'] || {};
+          const time = stat['时间'] || {};
+          const hero = stat['主角'] || {};
+          const lamp = hero['提灯'] || {};
+          // 一律用 .text() 写入, 变量里的文字不会被当成 HTML
+          $('#sb-phase').text(show(world['阶段']) + ' · 雾兆 ' + show(world['雾兆']));
+          $('#sb-time').text('第 ' + show(time['天']) + ' 天 ' + show(time['时']) + ' 时 · ' + show(world['时段']));
+          $('#sb-sky').text(show(world['天气']) + ' · ' + show(world['潮况']) + ' ' + show(world['潮位']));
+          $('#sb-area').text('在' + show(world['区域']));
+          $('#sb-hp-text').text('生命 ' + show(hero['生命']) + '/' + show(hero['生命上限']));
+          $('#sb-mind-text').text('心力 ' + show(hero['心力']) + '/' + show(hero['心力上限']));
+          bar('#sb-hp-bar', hero['生命'], hero['生命上限']);
+          bar('#sb-mind-bar', hero['心力'], hero['心力上限']);
+          $('#sb-lamp').text('提灯' + (lamp['点亮'] ? '亮' : '熄') + ' ' + show(lamp['油量']) + '%');
+          bar('#sb-oil-bar', lamp['油量'], 100);
+          $('#sb-coin').text(show(hero['铜钱']) + ' 文');
+          $('#sb-status').text((hero['状态'] || []).join('、'));
+          $('#sb-bag').text('行囊: ' + (entries(stat['背包']).map(([name, item]) => name + '×' + item['数量']).join('、') || '空'));
+          $('#sb-quest').text('任务: ' + (entries(stat['任务']).filter(([, q]) => q['状态'] === '进行中' || q['状态'] === '可领取').map(([name, q]) => name + ' ' + q['进度'] + '/' + q['目标'] + (q['状态'] === '可领取' ? ' (可领取)' : '')).join('、') || '无'));
+          $('#sb-mode').text('第 ' + show(self) + ' 楼 · ' + (mode === 'frozen' ? '定格' : '实时'));
+          root.classList.toggle('omen', world['阶段'] === '异变期');
+          root.dataset.mode = mode;
+          root.dataset.floor = String(self);
+          root.dataset.stat = JSON.stringify(stat);
+        }
+
+        try {
+          await waitGlobalInitialized('Era');
+          if (isOld()) {
+            // 旧楼: 定格显示这一楼处理完之后的变量, 不监听
+            render((await Era.getVarsAt(self)).statWithoutMeta, 'frozen');
+            return;
+          }
+          render(Era.getCurrentVars().statWithoutMeta, 'live');
+          const listener = eventOn('era:writeDone', async detail => {
+            if (isOld()) {
+              // 后面有了新楼: 改为定格显示本楼的值并停止监听
+              listener.stop();
+              render((await Era.getVarsAt(self)).statWithoutMeta, 'frozen');
+              return;
+            }
+            render(detail.statWithoutMeta, 'live');
+          });
+        } catch (error) {
+          // 不悄悄退回最新值, 以免旧楼显示错数据还看不出来
+          root.dataset.mode = 'error';
+          $('#sb-mode').text('读取失败');
+          $('#sb-err').text(String((error && error.message) || error));
+        }
+      });
+    </script>
+  </body>
+</html>

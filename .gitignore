@@ -1,0 +1,36 @@
+node_modules
+
+.DS_Store
+Thumbs.db
+
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+auto-imports.d.ts
+components.d.ts
+
+# 构建产物与打包生成的文件
+dist/
+src/*/构建/
+src/*/界面/状态栏.regex.txt
+
+# 作者本地的开发与测试资料，不公开
+上游汇报/
+测试报告.md
+头像_旧版备份.png
+.mcp.json
+.vscode/
+
+# 母版带来的通用模板、示例、文档与 AI 配置（在 ERA-Heron 与制卡母版仓库里维护）
+示例/
+初始模板/
+docs/
+.agents/
+.github/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+slash_command.txt

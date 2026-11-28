@@ -1,0 +1,528 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "世界": {
+      "type": "object",
+      "properties": {
+        "区域": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "阶段": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "雾兆": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "时段": {
+          "$ref": "#/$defs/__schema6"
+        },
+        "天气": {
+          "$ref": "#/$defs/__schema7"
+        },
+        "潮位": {
+          "$ref": "#/$defs/__schema8"
+        },
+        "潮况": {
+          "$ref": "#/$defs/__schema9"
+        }
+      },
+      "required": [
+        "区域",
+        "阶段",
+        "雾兆",
+        "时段",
+        "天气",
+        "潮位",
+        "潮况"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/__schema10"
+      },
+      "era": {
+        "necessary": "self"
+      },
+      "description": "世界状态"
+    },
+    "时间": {
+      "type": "object",
+      "properties": {
+        "天": {
+          "$ref": "#/$defs/__schema11"
+        },
+        "时": {
+          "$ref": "#/$defs/__schema12"
+        },
+        "已结算": {
+          "$ref": "#/$defs/__schema14"
+        },
+        "休整日": {
+          "$ref": "#/$defs/__schema15"
+        }
+      },
+      "required": [
+        "天",
+        "时"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/__schema16"
+      },
+      "era": {
+        "necessary": "self"
+      }
+    },
+    "主角": {
+      "type": "object",
+      "properties": {
+        "_姓名": {
+          "$ref": "#/$defs/__schema17"
+        },
+        "_出身": {
+          "$ref": "#/$defs/__schema21"
+        },
+        "身份": {
+          "$ref": "#/$defs/__schema22"
+        },
+        "等级": {
+          "$ref": "#/$defs/__schema23"
+        },
+        "历练": {
+          "$ref": "#/$defs/__schema24"
+        },
+        "生命": {
+          "$ref": "#/$defs/__schema26"
+        },
+        "生命上限": {
+          "$ref": "#/$defs/__schema27"
+        },
+        "心力": {
+          "$ref": "#/$defs/__schema28"
+        },
+        "心力上限": {
+          "$ref": "#/$defs/__schema29"
+        },
+        "身手": {
+          "$ref": "#/$defs/__schema30"
+        },
+        "潮感": {
+          "$ref": "#/$defs/__schema31"
+        },
+        "口才": {
+          "$ref": "#/$defs/__schema32"
+        },
+        "铜钱": {
+          "$ref": "#/$defs/__schema33"
+        },
+        "状态": {
+          "$ref": "#/$defs/__schema35"
+        },
+        "提灯": {
+          "$ref": "#/$defs/__schema37"
+        }
+      },
+      "required": [
+        "_姓名",
+        "_出身",
+        "身份",
+        "等级",
+        "历练",
+        "生命",
+        "生命上限",
+        "心力",
+        "心力上限",
+        "身手",
+        "潮感",
+        "口才",
+        "铜钱",
+        "提灯"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/__schema38"
+      },
+      "era": {
+        "necessary": "self"
+      },
+      "description": "玩家角色"
+    },
+    "背包": {
+      "era": {
+        "necessary": "self"
+      },
+      "description": "随身物品, 键是物品名",
+      "default": {},
+      "$ref": "#/$defs/__schema39"
+    },
+    "人物": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "description": "人名"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "好感": {
+            "description": "-100~100, 单回合变化不超过 10",
+            "default": 0,
+            "$ref": "#/$defs/__schema41"
+          },
+          "印象": {
+            "description": "这个人此刻对主角的看法, 一句话",
+            "default": "素未谋面",
+            "$ref": "#/$defs/__schema20"
+          },
+          "所在": {
+            "default": "不明",
+            "type": "string",
+            "enum": [
+              "灯塔岬",
+              "鱼市",
+              "沉钟礁",
+              "守潮会",
+              "不明"
+            ]
+          },
+          "见过": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": {}
+      }
+    },
+    "任务": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "description": "任务名"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "状态": {
+            "description": "可领取由系统在进度达标时设置",
+            "default": "未接",
+            "$ref": "#/$defs/__schema42"
+          },
+          "进度": {
+            "default": 0,
+            "$ref": "#/$defs/__schema3"
+          },
+          "目标": {
+            "default": 1,
+            "$ref": "#/$defs/__schema3"
+          },
+          "酬劳": {
+            "default": 0,
+            "$ref": "#/$defs/__schema3"
+          },
+          "简述": {
+            "default": "",
+            "$ref": "#/$defs/__schema20"
+          }
+        },
+        "additionalProperties": {}
+      }
+    },
+    "公式": {
+      "type": "object",
+      "properties": {
+        "讨价": {
+          "$ref": "#/$defs/__schema43"
+        },
+        "赶海收成": {
+          "$ref": "#/$defs/__schema44"
+        },
+        "受寒损耗": {
+          "$ref": "#/$defs/__schema45"
+        }
+      },
+      "required": [
+        "讨价",
+        "赶海收成",
+        "受寒损耗"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/__schema46"
+      },
+      "era": {
+        "updatable": false
+      },
+      "description": "作者定义的公式, 不可修改"
+    }
+  },
+  "required": [
+    "世界",
+    "时间",
+    "主角",
+    "公式"
+  ],
+  "additionalProperties": {},
+  "$defs": {
+    "__schema0": {
+      "type": "string",
+      "enum": [
+        "灯塔岬",
+        "鱼市",
+        "沉钟礁",
+        "守潮会"
+      ],
+      "description": "主角当前所在区域, 换地点时修改"
+    },
+    "__schema1": {
+      "type": "string",
+      "enum": [
+        "平静期",
+        "异变期"
+      ],
+      "description": "由系统按雾兆切换, 不要直接修改"
+    },
+    "__schema2": {
+      "description": "0~100, 异变的强弱; 剧情里出现雾影、应声、失忆时增加",
+      "$ref": "#/$defs/__schema3"
+    },
+    "__schema3": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/__schema4"
+        },
+        {
+          "$ref": "#/$defs/__schema5"
+        }
+      ]
+    },
+    "__schema4": {
+      "type": "number"
+    },
+    "__schema5": {
+      "type": "string",
+      "pattern": "^[+-]?\\d+(\\.\\d+)?$"
+    },
+    "__schema6": {
+      "type": "string",
+      "enum": [
+        "清晨",
+        "白天",
+        "黄昏",
+        "深夜"
+      ],
+      "description": "系统按时辰推算, 不要修改"
+    },
+    "__schema7": {
+      "type": "string",
+      "enum": [
+        "晴",
+        "薄雾",
+        "细雨",
+        "大雾",
+        "风暴"
+      ],
+      "description": "换日时系统抽取"
+    },
+    "__schema8": {
+      "description": "-1~1, 系统按时间推算, 不要修改",
+      "$ref": "#/$defs/__schema3"
+    },
+    "__schema9": {
+      "type": "string",
+      "enum": [
+        "涨潮",
+        "高潮",
+        "退潮",
+        "低潮"
+      ],
+      "description": "系统推算, 不要修改"
+    },
+    "__schema10": {},
+    "__schema11": {
+      "$ref": "#/$defs/__schema3"
+    },
+    "__schema12": {
+      "description": "0~23; 直接累加经过的小时数, 超过 23 由系统进位",
+      "$ref": "#/$defs/__schema13"
+    },
+    "__schema13": {
+      "$ref": "#/$defs/__schema3"
+    },
+    "__schema14": {
+      "description": "系统记账用, 不要修改",
+      "default": -1,
+      "$ref": "#/$defs/__schema3"
+    },
+    "__schema15": {
+      "description": "最近一次休整的天数, 由界面记录",
+      "default": 0,
+      "$ref": "#/$defs/__schema3"
+    },
+    "__schema16": {},
+    "__schema17": {
+      "description": "只读",
+      "$ref": "#/$defs/__schema20"
+    },
+    "__schema18": {
+      "type": "string"
+    },
+    "__schema19": {
+      "type": "number"
+    },
+    "__schema20": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/__schema18"
+        },
+        {
+          "$ref": "#/$defs/__schema19"
+        }
+      ]
+    },
+    "__schema21": {
+      "description": "只读",
+      "$ref": "#/$defs/__schema20"
+    },
+    "__schema22": {
+      "description": "当前别人怎么称呼主角",
+      "$ref": "#/$defs/__schema20"
+    },
+    "__schema23": {
+      "description": "由系统按历练提升",
+      "$ref": "#/$defs/__schema3"
+    },
+    "__schema24": {
+      "description": "检定时由工具增加, 剧情中的重要经历可加 5~15",
+      "$ref": "#/$defs/__schema25"
+    },
+    "__schema25": {
+      "$ref": "#/$defs/__schema3"
+    },
+    "__schema26": {
+      "description": "超过上限由系统压回",
+      "$ref": "#/$defs/__schema3"
+    },
+    "__schema27": {
+      "description": "系统按等级推算",
+      "$ref": "#/$defs/__schema3"
+    },
+    "__schema28": {
+      "description": "被雾影搅扰、受惊时下降",
+      "$ref": "#/$defs/__schema3"
+    },
+    "__schema29": {
+      "description": "系统按等级推算",
+      "$ref": "#/$defs/__schema3"
+    },
+    "__schema30": {
+      "description": "1~20",
+      "$ref": "#/$defs/__schema3"
+    },
+    "__schema31": {
+      "description": "1~20, 察觉潮与雾的能力",
+      "$ref": "#/$defs/__schema3"
+    },
+    "__schema32": {
+      "description": "1~20",
+      "$ref": "#/$defs/__schema3"
+    },
+    "__schema33": {
+      "description": "不能透支; 单回合最多增加 80",
+      "$ref": "#/$defs/__schema34"
+    },
+    "__schema34": {
+      "$ref": "#/$defs/__schema3"
+    },
+    "__schema35": {
+      "description": "状态标签, 如 寒颤、湿冷、困倦; 用 VariablePatch 增删",
+      "default": [],
+      "$ref": "#/$defs/__schema36"
+    },
+    "__schema36": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema20"
+      }
+    },
+    "__schema37": {
+      "type": "object",
+      "properties": {
+        "点亮": {
+          "type": "boolean",
+          "description": "开关用 VariablePatch 的 toggle"
+        },
+        "油量": {
+          "description": "0~100; 点着时每过一小时系统扣 4",
+          "$ref": "#/$defs/__schema3"
+        }
+      },
+      "required": [
+        "点亮",
+        "油量"
+      ],
+      "additionalProperties": {}
+    },
+    "__schema38": {},
+    "__schema39": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "description": "物品名"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "数量": {
+            "description": "持有数量, 不能为负",
+            "$ref": "#/$defs/__schema40"
+          },
+          "类别": {
+            "default": "杂物",
+            "type": "string",
+            "enum": [
+              "消耗品",
+              "工具",
+              "回潮物",
+              "信物",
+              "杂物"
+            ]
+          },
+          "备注": {
+            "default": "",
+            "$ref": "#/$defs/__schema20"
+          }
+        },
+        "required": [
+          "数量"
+        ],
+        "additionalProperties": {}
+      }
+    },
+    "__schema40": {
+      "$ref": "#/$defs/__schema3"
+    },
+    "__schema41": {
+      "$ref": "#/$defs/__schema3"
+    },
+    "__schema42": {
+      "type": "string",
+      "enum": [
+        "未接",
+        "进行中",
+        "可领取",
+        "已完成"
+      ]
+    },
+    "__schema43": {
+      "description": "call() 参数: a=标价, b=苏阿满好感",
+      "$ref": "#/$defs/__schema20"
+    },
+    "__schema44": {
+      "description": "call() 参数: a=潮感",
+      "$ref": "#/$defs/__schema20"
+    },
+    "__schema45": {
+      "description": "call() 参数: a=雾的浓度 0~3, b=提灯是否点亮 (1 或 0)",
+      "$ref": "#/$defs/__schema20"
+    },
+    "__schema46": {}
+  }
+}
