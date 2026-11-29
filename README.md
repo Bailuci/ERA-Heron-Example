@@ -136,7 +136,7 @@ src/ERA-Heron示例卡/
 ## 做同层界面时要知道的事
 
 1. **幂等键只在同一楼内去重。** `commit` / `applyText` 的 `key` 记在目标楼上。跨楼的“只能一次”要靠变量本身把关：领赏看任务状态，休整看 `时间.休整日`。
-2. **`generate()` 不等于点发送。** 它不跑条目过滤器、不注入规划摘要、不自动触发分步更新。本卡在 `lib/turn.ts` 用同一个判定函数注入动态条目，按框架相同的文字注入 `<本轮结算>`，并手动调 `Era.extra.run`。
+2. **`generate()` 不等于点发送。** 它不注入规划摘要、不自动触发分步更新：本卡按框架相同的文字注入 `<本轮结算>`，并手动调 `Era.extra.autoRun`。条目过滤器在 ERA 2.0.8 起会在 `generate()` 里运行（`generateRaw()` 不运行）；本卡用 `Era.features.includes('generateFilters')` 判断，更早的 ERA 下才在 `lib/turn.ts` 用同一个判定函数自己注入动态条目。
 3. **酒馆助手删楼和切开场后用 `Era.sync('auto')` 等待同步。** `deleteChatMessages` / `setChatMessages` 默认不通知 ERA，在 2.0.4 中可调用 `await Era.sync('auto')`（旧版回退 `era:forceSync`）确保在建下一楼前完成重算与回滚。删多楼仍从后往前逐楼删，避免酒馆助手 4.12.2 报 `swipe_id` 错误。
 4. **没有用第 0 楼的 iframe 承载界面，也绝不 reparent `#xinwan-layer`。** 酒馆助手的渲染深度和聊天消息加载数都会让第 0 楼销毁；因此由角色脚本将 `#xinwan-layer` 始终挂载在 `document.body` 下，切换「全屏沉浸 (`fixed inset:0; z-index:20000`) / 嵌入聊天区 (`ResizeObserver` 贴合 `#sheld; z-index:35`) / 收起」时只改样式，绝不移动 DOM 节点以免 iframe 重载。全屏层 `z-index: 20000` 低于 ERA 面板 (`z-index: 30000`)，任何状态下均可随时点开 ERA 悬浮球。
 5. **回合楼层只是被盖住，没有设 `is_hidden`。** 隐藏的楼不进提示词。

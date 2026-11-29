@@ -108,8 +108,8 @@ export function buildHistory(until_exclusive: number, limit = 30): { role: 'user
 }
 
 /**
- * generate() 不触发 ERA 的条目过滤器, 这里按同一个判定函数挑出动态条目注入提示词.
- * 世界书文件里的开关保持关闭, 只读不写.
+ * 按条目过滤器的同一个判定函数挑出这一回合的动态条目. ERA 2.0.7 及更早在 generate() 里不运行过滤器,
+ * 那时由前端把它们注入提示词; 2.0.8 起只用来在工坊页显示. 世界书文件里的开关保持关闭, 只读不写.
  */
 export async function collectDynamicEntries(stat: any): Promise<{ names: string[]; content: string }> {
   const book = getCharWorldbookNames('current').primary;

@@ -181,6 +181,8 @@ export const useGameStore = defineStore('xinwan_game', () => {
   async function callModel(action: string, historyEnd: number, summary: string): Promise<string> {
     const dynamic = await collectDynamicEntries(Era.getCurrentVars().statWithoutMeta);
     lastInjected.value = dynamic.names;
+    // ERA 2.0.8 起在 generate() 里自己运行条目过滤器, 动态条目由世界书照常发出; 更早的版本要自己注入
+    const eraFilters = Era.features?.includes('generateFilters') ?? false;
     const history = buildHistory(historyEnd);
     const prompts: InjectionPrompt[] = [
       // 酒馆助手在自带历史时按从旧到新的顺序扫描世界书关键词, 最近的剧情可能扫不到;
@@ -197,7 +199,7 @@ export const useGameStore = defineStore('xinwan_game', () => {
           .join('\n'),
       },
     ];
-    if (dynamic.content) {
+    if (dynamic.content && !eraFilters) {
       prompts.push({ id: 'xinwan-dynamic', position: 'in_chat', depth: 4, role: 'system', content: dynamic.content });
     }
     if (summary) {

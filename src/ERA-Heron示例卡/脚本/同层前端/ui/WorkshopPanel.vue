@@ -58,7 +58,7 @@
         <pre v-if="report.liveDynamic.content" class="preview" style="margin-top: 8px">{{ report.liveDynamic.content }}</pre>
       </div>
 
-      <h4>上次 generate() 注入条目</h4>
+      <h4>上一回合的动态条目</h4>
       <div class="card">
         <ul class="checks">
           <li v-for="name in report.injected" :key="name">{{ name }}</li>
