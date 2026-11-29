@@ -58,7 +58,7 @@
 - **写变量用 `Era.commit`**（或模板 store 的 `commit`），要么全成功要么全不生效时加 `atomic: true`，只能生效一次的操作加幂等键 `key`。
 - **改楼层正文用 `Era.setMessageText`**，它会保留 ERA 写在正文里的块。不要直接用 `setChatMessages` 改正文。
 - **脚本删楼、切 swipe 之后先 `await Era.sync()`**：酒馆助手的这些接口不通知 ERA。
-- **自己调用 `generate()` 的前端**要自己补上：条目过滤器的结果、规划结算的注入（`Era.extra.planInjection`）、分步更新（`Era.extra.autoRun`）。
+- **自己调用 `generate()` 的前端**要自己补上：规划结算的注入（`Era.extra.planInjection`）、分步更新（`Era.extra.autoRun`）。条目过滤器在 ERA 2.0.8 起会在 `generate()` 里自动运行（需要酒馆助手 4.10.0 以上；`generateRaw()` 不运行）；要兼容更早的版本，用 `Era.features.includes('generateFilters')` 判断，没有时自己按同样的规则拼条目。
 - 楼层状态栏：最新楼监听 `era:writeDone`，旧楼用 `Era.getVarsAt` 读那一楼当时的值。
 
 本卡：`脚本/同层前端/`；README 的“做同层界面时要知道的事”是实测踩出来的八条经验。
@@ -81,7 +81,7 @@
 
 ## 9. 版本
 
-- **导入地址写死版本号**，例如 `@v2.0.7`。升级前看 ERA-Heron 的[更新日志](https://github.com/Bailuci/ERA-Heron/blob/main/更新日志.md)里的“升级须知”。
+- **导入地址写死版本号**，例如 `@v2.0.8`。升级前看 ERA-Heron 的[更新日志](https://github.com/Bailuci/ERA-Heron/blob/main/更新日志.md)里的“升级须知”。
 - **声明最低版本**：角色卡变量写 `ERA最低版本`，玩家的 ERA 太旧时会提示；前端再用 `requireEra()` 和 `Era.features` 检查具体能力。填你实际依赖并测过的版本。
 
 本卡：`ERA最低版本: '2.0.4'`，同层界面启动时 `requireEra('2.0.4')`。
