@@ -349,7 +349,7 @@ function registerAll() {
     version: 1,
   });
   // 原生聊天 (酒馆发送按钮、滑动、/trigger) 与分步更新、正文前规划走这个过滤器;
-  // 同层界面用 generate() 时不会触发过滤器, 前端调用同一个 decideDynamicEntry 注入
+  // 同层界面用 generate() 发起回合: ERA 2.0.8 起同样运行这个过滤器; 更早的版本不运行, 前端调用同一个 decideDynamicEntry 注入
   registerEraEntryFilter('蜃湾.区域与阶段', (entry, ctx) => decideDynamicEntry(String(entry.name ?? ''), ctx.stat));
 }
 
