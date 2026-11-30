@@ -1,10 +1,10 @@
 # yaml-language-server: $schema=https://testingcf.jsdelivr.net/gh/StageDog/tavern_sync/dist/schema/character.zh.json
 # 《蜃湾异闻》: ERA-Heron 官方示例角色卡. 拆卡指南见仓库根目录 README.md
 头像: 头像.png
-版本: '2.1.1'
+版本: '2.1.2'
 作者: 白鹭辞
 备注: |-
-  《蜃湾异闻》: 潮雾海港的探索 RPG, ERA-Heron 官方示例卡（按 2.0.8 制作）。
+  《蜃湾异闻》: 潮雾海港的探索 RPG, ERA-Heron 官方示例卡（按 2.0.9 制作）。
   打开本卡后默认全屏沉浸界面，支持「全屏沉浸 / 嵌入聊天 / 收起」三态切换 (Esc 可退出全屏)。开场左右滑动可换开局。
   需要酒馆助手、开启角色卡局部正则与角色脚本。
 
