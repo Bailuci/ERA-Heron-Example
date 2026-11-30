@@ -229,12 +229,12 @@
 
   酒馆助手:
     脚本库:
-      - 名称: ERA-Heron 2.0.8
+      - 名称: ERA-Heron 2.0.9
         id: 5b0e2f4a-8c1d-4a76-9f3e-2d7c6b1a0e91
         启用: true
         类型: 脚本
         内容: |-
-          import 'https://testingcf.jsdelivr.net/gh/Bailuci/ERA-Heron@v2.0.8/artifact/bundle.js';
+          import 'https://testingcf.jsdelivr.net/gh/Bailuci/ERA-Heron@v2.0.9/artifact/bundle.js';
         # ERA 脚本设置存放在 ERA 脚本自己的脚本变量里, 随卡携带
         数据:
           数组内保留对象: true
