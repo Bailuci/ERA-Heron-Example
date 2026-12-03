@@ -81,7 +81,7 @@
 
 ## 9. 版本
 
-- **导入地址写死版本号**，例如 `@v2.0.9`。升级前看 ERA-Heron 的[更新日志](https://github.com/Bailuci/ERA-Heron/blob/main/更新日志.md)里的“升级须知”。
+- **导入地址写死版本号**，例如 `@v2.0.10`。升级前看 ERA-Heron 的[更新日志](https://github.com/Bailuci/ERA-Heron/blob/main/更新日志.md)里的“升级须知”。
 - **声明最低版本**：角色卡变量写 `ERA最低版本`，玩家的 ERA 太旧时会提示；前端再用 `requireEra()` 和 `Era.features` 检查具体能力。填你实际依赖并测过的版本。
 
 本卡：`ERA最低版本: '2.0.4'`，同层界面启动时 `requireEra('2.0.4')`。
