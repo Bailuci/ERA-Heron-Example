@@ -1,10 +1,10 @@
 # yaml-language-server: $schema=https://testingcf.jsdelivr.net/gh/StageDog/tavern_sync/dist/schema/character.zh.json
 # 《蜃湾异闻》: ERA-Heron 官方示例角色卡. 拆卡指南见仓库根目录 README.md
 头像: 头像.png
-版本: '2.1.4'
+版本: '2.1.5'
 作者: 白鹭辞
 备注: |-
-  《蜃湾异闻》: 潮雾海港的探索 RPG, ERA-Heron 官方示例卡（按 2.0.11 制作）。
+  《蜃湾异闻》: 潮雾海港的探索 RPG, ERA-Heron 官方示例卡（按 2.0.12 制作）。
   打开本卡后默认全屏沉浸界面，支持「全屏沉浸 / 嵌入聊天 / 收起」三态切换 (Esc 可退出全屏)。开场左右滑动可换开局。
   需要酒馆助手、开启角色卡局部正则与角色脚本。
 
@@ -229,12 +229,12 @@
 
   酒馆助手:
     脚本库:
-      - 名称: ERA-Heron 2.0.11
+      - 名称: ERA-Heron 2.0.12
         id: 5b0e2f4a-8c1d-4a76-9f3e-2d7c6b1a0e91
         启用: true
         类型: 脚本
         内容: |-
-          import 'https://testingcf.jsdelivr.net/gh/Bailuci/ERA-Heron@v2.0.11/artifact/bundle.js';
+          import 'https://testingcf.jsdelivr.net/gh/Bailuci/ERA-Heron@v2.0.12/artifact/bundle.js';
         # ERA 脚本设置存放在 ERA 脚本自己的脚本变量里, 随卡携带
         数据:
           数组内保留对象: true
