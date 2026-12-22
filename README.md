@@ -14,7 +14,7 @@
 - 检定掷 d20，加属性、灯光和状态修正。结果由工具算，模型只负责写。
 - 三个人物的秘密围着丢失的钟舌互相咬合，靠好感和线索一点点问出来。
 
-需要：酒馆助手（实测 4.12.2）、开启角色卡局部正则和角色脚本。ERA 脚本通过网络导入 `ERA-Heron@v2.0.14`，卡里声明的最低版本是 2.0.4。
+需要：酒馆助手（实测 4.12.2）、开启角色卡局部正则和角色脚本。ERA 脚本通过网络导入 `ERA-Heron@v2.1.0`，卡里声明的最低版本也是 2.1.0。
 
 导入后，在角色面板里点“导入内嵌世界书”。想用分步更新和正文前规划，在 ERA 面板“分步更新”页配好接口后打开；不开也能正常玩。
 
@@ -50,19 +50,19 @@ src/ERA-Heron示例卡/
 ├─ schema.ts             变量结构 (registerEraSchema)
 ├─ initvar.yaml          共用初始变量
 ├─ 第一条消息/           两个开场的正文与各自的 initvar 覆盖
-├─ 共享/规则.ts          脚本和界面共用的常量与纯函数 (潮位、价目、动态条目判定)
+├─ 共享/规则.ts          脚本和界面共用的常量与纯函数 (潮位、价目、人名简称、动态条目判定)
 ├─ 脚本/扩展/index.ts    钩子、工具、公式函数、条目过滤器
 ├─ 脚本/同层前端/
 │  ├─ index.ts           在聊天区上挂载界面 iframe
 │  ├─ store.ts           游戏逻辑: 回合流程、按钮写入、自检
-│  ├─ lib/turn.ts        楼层创建与删除、等待 ERA、generate() 的历史与注入
+│  ├─ lib/turn.ts        分步更新开关、generate() 的历史与注入
 │  ├─ lib/story.ts       正文清洗、行动选项、指令块提取
 │  └─ ui/                Vue 组件
 ├─ 界面/状态栏.html      常规楼层状态栏 (打包时转成正则替换内容)
 └─ 世界书/               见下文
 ```
 
-`构建/` 和 `界面/状态栏.regex.txt` 是打包生成的，不要手改。
+`构建/` 和 `界面/状态栏.regex.txt` 是打包生成的，不要手改。`util/era.ts`、`util/era_front.ts` 和 `exported.era.d.ts` 来自 ERA-Heron 的 `开发工具/`，升级 ERA 时一起更新。
 
 ## 特性索引
 
@@ -79,6 +79,7 @@ src/ERA-Heron示例卡/
 | `$meta.unInsertAble` | `第一条消息/*.initvar.yaml` 的信物 | 信物不能被加字段 |
 | `_` 只读字段 + 脚本设置“下划线只读” | `_姓名`、`_出身`；`index.yaml` | 姓名和出身固定 |
 | 轻量数组与布尔 | `主角.状态`、`主角.提灯.点亮` | `<VariablePatch>` 增删标签、`toggle` 开关灯 |
+| 字段规则（不用写脚本） | `index.yaml` 的角色卡变量 `ERA字段规则` | 铜钱一回合最多进账 80、好感最多变 10；初见写下就不能改；状态标签最多 8 个；用光的物品自动移除；生命和心力上限按等级自动算 |
 | `$expr` + `call(公式.xxx, ...)` | `公式`；`世界书/ERA/表达式规则.txt` | 讨价、赶海收成、受寒损耗 |
 
 ### 脚本能力（`脚本/扩展/index.ts`）
@@ -86,13 +87,13 @@ src/ERA-Heron示例卡/
 | 特性 | 名称 | 做什么 |
 | :--- | :--- | :--- |
 | `registerEraSchema` | | 注册结构 |
-| before 钩子 | `蜃湾.单回合限额` | 限制单回合铜钱和好感涨幅，利用 2.0.4 `command.origin !== 'api'` 放行界面旁路提交 |
-| after 钩子 | `蜃湾.时间与潮汐` | 时间进位、换日天气（`ctx.random()`）、潮位（`ctx.math`）、灯油、雾兆与阶段、升级、任务达标 |
+| before 钩子 | `蜃湾.人名归一` | 执行前改写指令：模型把“苏阿满”写成“阿满”时改回全名，不会多出一个人 |
+| after 钩子 | `蜃湾.时间与潮汐` | 时间进位、换日天气（`ctx.random()`）、潮位（`ctx.math`）、灯油、雾兆与阶段、升级、任务达标；用 `ctx.changedBy()` 认出模型改了谁的好感，补上“见过” |
 | `<EraFCall>` 工具 | `检定`、`赶海` | zod 参数、结构化 `result`、随机数用 `ctx.random()` |
 | `registerEraExprFn` | `加值` | 属性加值 |
 | 条目过滤器 | `蜃湾.区域与阶段` | 按区域和阶段开关条目；潮汐告示牌返回替换后的字符串。只在内存里生效，不写世界书 |
 
-两条写法值得照抄：派生值只在钩子里算，不在 `era:writeDone` 里回写；条目判定写成 `共享/规则.ts` 里的纯函数 `decideDynamicEntry`，过滤器和前端注入共用。
+三条写法值得照抄：简单规则先用字段规则，做不到再写钩子；派生值只在钩子里算，不在 `era:writeDone` 里回写；条目判定写成 `共享/规则.ts` 里的纯函数 `decideDynamicEntry`，过滤器和前端注入共用。
 
 ### 世界书
 
@@ -112,17 +113,17 @@ src/ERA-Heron示例卡/
 
 | 接口 | 位置（`store.ts` / `turn.ts` / `index.ts`） |
 | :--- | :--- |
-| `requireEra('2.0.4')`，另用 `Era.features` 检查能力（含 `sync`、`extraAuto`） | 启动初始化 |
+| `requireEra('2.1.0')`，另用 `Era.features` 检查能力 | 启动初始化 |
 | `defineEraDataStore(Schema)` 只读响应式 | `useEraStore` |
 | `store.commit(…, { atomic, key })` | `commitAtomic`：购买、出售、使用、丢弃、移动、领赏 |
 | `store.patch(…)` | `toggleLamp` |
 | `Era.applyText(…, { atomic, key })` + `$expr` | `rest`（休整一夜） |
 | `Era.simulate` | `refreshQuotes`（讨价预览）、`selfCheck` |
 | `Era.checkSchema` | `selfCheck`（工坊页） |
-| `Era.sync('auto')` | `deleteFloors`（删楼同步）、`switchOpening`（切开场同步） |
+| `util/era_front.ts` 的 `appendFloor`、`deleteFloors`、`waitForFloor` | 建玩家楼和剧情楼、撤销与重写、切开场；都会等 ERA 算完 |
 | `Era.extra.wait / plan / run / autoRun / settings / planInjection / abort / status` | `sendAction`、`maybeRunExtra`、`readExtraSettings` |
 | `Era.setMessageText`、`Era.keepMessageKey` | `reviseFloor`、`previewRevision` |
-| `Era.getVarsAt` | `snapshotAt`（记事页）、`lib/turn.ts` 的 `waitForFloor`、状态栏 |
+| `Era.getVarsAt` | `snapshotAt`（记事页）、状态栏 |
 | `era:toolResult`、`era:extraStatus` | 事件监听 |
 | 真全屏三态与层级隔离 | `脚本/同层前端/index.ts`（`z-index: 20000` < ERA 面板 `30000`，`fullscreen` / `embedded` / `collapsed` + 原生 Fullscreen API + `Esc` 退出） |
 
@@ -136,8 +137,8 @@ src/ERA-Heron示例卡/
 ## 做同层界面时要知道的事
 
 1. **幂等键只在同一楼内去重。** `commit` / `applyText` 的 `key` 记在目标楼上。跨楼的“只能一次”要靠变量本身把关：领赏看任务状态，休整看 `时间.休整日`。
-2. **`generate()` 不等于点发送。** 它不注入规划摘要、不自动触发分步更新：本卡按框架相同的文字注入 `<本轮结算>`，并手动调 `Era.extra.autoRun`。条目过滤器在 ERA 2.0.8 起会在 `generate()` 里运行（`generateRaw()` 不运行）；本卡用 `Era.features.includes('generateFilters')` 判断，更早的 ERA 下才在 `lib/turn.ts` 用同一个判定函数自己注入动态条目。
-3. **酒馆助手删楼和切开场后用 `Era.sync('auto')` 等待同步。** `deleteChatMessages` / `setChatMessages` 默认不通知 ERA，在 2.0.4 中可调用 `await Era.sync('auto')`（旧版回退 `era:forceSync`）确保在建下一楼前完成重算与回滚。删多楼仍从后往前逐楼删，避免酒馆助手 4.12.2 报 `swipe_id` 错误。
+2. **`generate()` 不等于点发送。** 它不注入规划摘要、不自动触发分步更新：本卡按框架相同的文字注入 `<本轮结算>`，并手动调 `Era.extra.autoRun`。条目过滤器会在 `generate()` 里运行（`generateRaw()` 不运行），需要酒馆助手 4.10.0 以上；本卡用 `Era.features.includes('generateFilters')` 判断，不支持时才在 `lib/turn.ts` 用同一个判定函数自己注入动态条目。
+3. **酒馆助手删楼和切开场后要让 ERA 同步。** `deleteChatMessages` / `setChatMessages` 默认不通知 ERA，只删不同步时变量不会回滚。本卡用 `util/era_front.ts` 的 `deleteFloors`、`waitForFloor`，它们会调用 `Era.sync('auto')` 并等它算完；删多楼时从后往前逐楼删，避免酒馆助手报 `swipe_id` 错误。
 4. **没有用第 0 楼的 iframe 承载界面，也绝不 reparent `#xinwan-layer`。** 酒馆助手的渲染深度和聊天消息加载数都会让第 0 楼销毁；因此由角色脚本将 `#xinwan-layer` 始终挂载在 `document.body` 下，切换「全屏沉浸 (`fixed inset:0; z-index:20000`) / 嵌入聊天区 (`ResizeObserver` 贴合 `#sheld; z-index:35`) / 收起」时只改样式，绝不移动 DOM 节点以免 iframe 重载。全屏层 `z-index: 20000` 低于 ERA 面板 (`z-index: 30000`)，任何状态下均可随时点开 ERA 悬浮球。
 5. **回合楼层只是被盖住，没有设 `is_hidden`。** 隐藏的楼不进提示词。
 6. **不要对楼层正文跑完整宏引擎。** 回复里一句 `{{getglobalvar::…}}` 就能把全局变量（可能含接口密钥）显示出来。本卡只替换 `{{user}}`、`<user>`、`{{char}}`。

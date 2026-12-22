@@ -5,6 +5,7 @@
  * 变量写入: Era.commit (atomic + 幂等键 key)、Era.applyText、回合楼层正文里的指令. 界面从不直接改 data.
  */
 import { defineEraDataStore, requireEra } from '@util/era';
+import { appendFloor, deleteFloors, waitForFloor } from '@util/era_front';
 import { Schema } from '../../schema';
 import { AREAS, ITEM_EFFECTS, REEF_TIDE, SELL_PRICES, SHOP_ITEMS, tideAt, type Area } from '../../共享/规则';
 import {
@@ -17,15 +18,7 @@ import {
   readPlanSummary,
   replaceNames,
 } from './lib/story';
-import {
-  appendFloor,
-  buildHistory,
-  collectDynamicEntries,
-  deleteFloors,
-  readExtraSettings,
-  waitForFloor,
-  type ExtraSettings,
-} from './lib/turn';
+import { buildHistory, collectDynamicEntries, readExtraSettings, type ExtraSettings } from './lib/turn';
 
 /** ERA 变量 (只读, 经过 schema 校验) */
 export const useEraStore = defineEraDataStore(Schema, 'xinwan');
@@ -53,7 +46,7 @@ export const STAGE_TEXT: Record<Stage, string> = {
   updating: '更新模型正在记账 (分步更新)',
 };
 
-/** 能力与对应的最低版本; ERA最低版本为 2.0.4, 实际用到的能力在这里检查 */
+/** 界面与规则用到的 ERA 能力; 缺少时在界面上说明 */
 const NEEDED_FEATURES: [string, string][] = [
   ['tools', '工具调用 <EraFCall>'],
   ['exprFns', '自定义公式函数'],
@@ -63,6 +56,8 @@ const NEEDED_FEATURES: [string, string][] = [
   ['entryFilter', '条目过滤器'],
   ['sync', '同步等待 Era.sync'],
   ['extraAuto', '分步设置与自动解析'],
+  ['fieldRules', '字段规则'],
+  ['hookChanges', '钩子的改动来源'],
 ];
 
 export const useGameStore = defineStore('xinwan_game', () => {
@@ -181,7 +176,7 @@ export const useGameStore = defineStore('xinwan_game', () => {
   async function callModel(action: string, historyEnd: number, summary: string): Promise<string> {
     const dynamic = await collectDynamicEntries(Era.getCurrentVars().statWithoutMeta);
     lastInjected.value = dynamic.names;
-    // ERA 2.0.8 起在 generate() 里自己运行条目过滤器, 动态条目由世界书照常发出; 更早的版本要自己注入
+    // ERA 在 generate() 里自己运行条目过滤器, 动态条目由世界书照常发出; 酒馆助手低于 4.10.0 时做不到, 要自己注入
     const eraFilters = Era.features?.includes('generateFilters') ?? false;
     const history = buildHistory(historyEnd);
     const prompts: InjectionPrompt[] = [
@@ -203,10 +198,7 @@ export const useGameStore = defineStore('xinwan_game', () => {
       prompts.push({ id: 'xinwan-dynamic', position: 'in_chat', depth: 4, role: 'system', content: dynamic.content });
     }
     if (summary) {
-      const injection =
-        typeof Era.extra?.planInjection === 'function'
-          ? Era.extra.planInjection(historyEnd) || planInjection(summary)
-          : planInjection(summary);
+      const injection = Era.extra.planInjection(historyEnd) || planInjection(summary);
       prompts.push({ id: 'xinwan-plan', position: 'in_chat', depth: 0, role: 'system', content: injection });
     }
     generationId = `xinwan-${Date.now()}`;
@@ -243,10 +235,8 @@ export const useGameStore = defineStore('xinwan_game', () => {
       return;
     }
     stage.value = 'updating';
-    const mk = await waitForFloor(message_id);
     assertSameChat(chat);
-    const result =
-      typeof Era.extra?.autoRun === 'function' ? await Era.extra.autoRun(message_id) : await Era.extra.run(mk);
+    const result = await Era.extra.autoRun(message_id);
     if (result && !result.ok && result.status !== 'aborted') {
       notify('warn', `分步更新没有成功: ${result.problems[0] ?? result.status}. 可以在 ERA 面板重新解析.`);
     }
@@ -261,7 +251,7 @@ export const useGameStore = defineStore('xinwan_game', () => {
       throw new Error('模型返回了空内容');
     }
     stage.value = 'writing';
-    const replyId = await appendFloor('assistant', reply, true);
+    const { message_id: replyId } = await appendFloor('assistant', reply);
     assertSameChat(chat);
     refresh();
     await maybeRunExtra(replyId, reply, chat);
@@ -323,7 +313,8 @@ export const useGameStore = defineStore('xinwan_game', () => {
       }
       draft.value = '';
       stage.value = 'writing';
-      userFloorId = await appendFloor('user', userMessage, summary !== '');
+      // 楼一建好就记下楼层号: 之后等 ERA 时出错, 也知道该撤掉哪一楼
+      await appendFloor('user', userMessage, { onCreated: id => (userFloorId = id) });
       assertSameChat(chat);
       refresh();
       await answer(action, userFloorId, summary, chat);
@@ -473,13 +464,7 @@ export const useGameStore = defineStore('xinwan_game', () => {
     stage.value = 'writing';
     try {
       await setChatMessages([{ message_id: 0, swipe_id: index }]);
-      // setChatMessages 不会通知 ERA, 主动请求同步 (2.0.4 可用 Era.sync 等待完成)
-      if (typeof Era.sync === 'function') {
-        await Era.sync('auto');
-      } else {
-        await eventEmit('era:forceSync', { mode: 'auto' });
-        await new Promise(resolve => setTimeout(resolve, 600));
-      }
+      // setChatMessages 不会通知 ERA: waitForFloor 会先请求同步, 再等第 0 楼算完
       await waitForFloor(0);
     } finally {
       stage.value = 'idle';
@@ -760,7 +745,8 @@ export const useGameStore = defineStore('xinwan_game', () => {
   async function selfCheck() {
     const registrations = {
       变量结构: Era.hasSchema(),
-      限额钩子: Era.hasHook('蜃湾.单回合限额', 'before'),
+      字段规则: Era.describeSchema().includes('字段规则'),
+      人名归一钩子: Era.hasHook('蜃湾.人名归一', 'before'),
       时间潮汐钩子: Era.hasHook('蜃湾.时间与潮汐', 'after'),
       工具检定: Era.hasTool('检定'),
       工具赶海: Era.hasTool('赶海'),
@@ -859,7 +845,7 @@ export const useGameStore = defineStore('xinwan_game', () => {
 
   async function init() {
     bindEvents();
-    versionOk.value = await requireEra('2.0.4');
+    versionOk.value = await requireEra('2.1.0');
     await waitGlobalInitialized('Era');
     missingFeatures.value = NEEDED_FEATURES.filter(([feature]) => !Era.features?.includes(feature)).map(([, label]) => label);
     extraRunning.value = Era.extra.status().running.length > 0;

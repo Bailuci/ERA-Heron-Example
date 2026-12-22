@@ -15,9 +15,14 @@ export const OMEN_ENTER = 60;
 export const OMEN_LEAVE = 30;
 /** 潮汐周期 (小时), 比 12 略长, 所以每天的低潮时刻会往后挪 */
 export const TIDE_PERIOD = 12.4;
-/** 单回合上限: before 钩子压住超过它的增量 */
-export const COIN_STEP_LIMIT = 80;
-export const FAVOR_STEP_LIMIT = 10;
+
+/** 模型常用的简称 → 变量里的人名. 前置钩子按它归一, 否则“阿满”会在人物里多出一个人 */
+export const PERSON_ALIASES: Readonly<Record<string, string>> = {
+  望潮: '崔望潮',
+  崔伯: '崔望潮',
+  阿满: '苏阿满',
+  问渠: '季问渠',
+};
 
 /** 某一时刻 (天*24+时) 的潮位, 保留两位小数. 钩子与工具传 ctx.math (确定性), 界面提示传 Math */
 export function tideAt(hour: number, math: { sin: (x: number) => number; PI: number; round: (x: number) => number }): number {

@@ -97,6 +97,7 @@
         </div>
         <div class="formula-item">
           <div><strong>派生上限</strong> · <code>生命上限 = 60 + 等级×10</code> · <code>心力上限 = 40 + 等级×5</code></div>
+          <small class="muted">写在角色卡变量 ERA字段规则 里，每一楼自动计算。</small>
         </div>
       </div>
     </details>

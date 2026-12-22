@@ -87,7 +87,7 @@
     </header>
 
     <div v-if="game.missingFeatures.length || !game.versionOk" class="banner warn">
-      当前 ERA 缺少: {{ game.missingFeatures.join('、') || '版本过低' }}。请更新到 ERA-Heron 2.0.4 以上, 否则部分能力不会生效。
+      当前 ERA 缺少: {{ game.missingFeatures.join('、') || '版本过低' }}。请更新到 ERA-Heron 2.1.0 以上, 否则部分能力不会生效。
     </div>
     <div v-if="game.extraRunning || game.busy" class="banner busy" aria-live="polite">
       <span class="spinner"></span>

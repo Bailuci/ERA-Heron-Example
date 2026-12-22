@@ -6,7 +6,9 @@
 // 3. “能自动修正”的范围用 clamp (夹住); “不能发生”的值用 min (拒绝). 例如铜钱透支必须被拒绝,
 //    否则界面里的购买会悄悄变成“花光所有钱”.
 // 4. describe() 的内容会经 {{ERA-schema}} 告诉模型; transform 里的范围模型看不到, 要写进 describe.
-// 5. .meta({ era }) 由 `pnpm era-init` 写成初始值里的 $meta.
+// 5. 每回合涨跌多少、只写一次、按公式推算这类规则不写在结构里, 见 index.yaml 的角色卡变量 ERA字段规则;
+//    它们会自动附在 {{ERA-schema}} 后面告诉模型, 这里的 describe 不用再重复.
+// 6. .meta({ era }) 由 `pnpm era-init` 写成初始值里的 $meta.
 
 const AREA_VALUES = ['灯塔岬', '鱼市', '沉钟礁', '守潮会'] as const;
 
@@ -34,13 +36,13 @@ const Item = z.looseObject({
 });
 
 const Person = z.looseObject({
-  好感: Clamped(-100, 100).prefault(0).describe('-100~100, 单回合变化不超过 10'),
+  好感: Clamped(-100, 100).prefault(0).describe('-100~100'),
   印象: Text.prefault('素未谋面').describe('这个人此刻对主角的看法, 一句话'),
+  初见: Text.prefault('').describe('第一次见面是什么时候、在哪里, 例如 第1天傍晚, 鱼市'),
   所在: z.enum([...AREA_VALUES, '不明']).prefault('不明'),
   见过: z.boolean().prefault(false),
 });
 
-/** 任务酬劳上限不超过 before 钩子的单回合铜钱上限 (见 共享/规则.ts), 否则领赏会被压低 */
 const QUEST_REWARD_MAX = 80;
 
 const Quest = z.looseObject({
@@ -79,13 +81,13 @@ export const Schema = z.looseObject({
       等级: Clamped(1, 20).describe('由系统按历练提升'),
       历练: AtLeast(0, '历练不能为负').describe('检定时由工具增加, 剧情中的重要经历可加 5~15'),
       生命: Clamped(0, 999).describe('超过上限由系统压回'),
-      生命上限: Clamped(1, 999).describe('系统按等级推算'),
+      生命上限: Clamped(1, 999).describe('按等级推算'),
       心力: Clamped(0, 999).describe('被雾影搅扰、受惊时下降'),
-      心力上限: Clamped(1, 999).describe('系统按等级推算'),
+      心力上限: Clamped(1, 999).describe('按等级推算'),
       身手: Clamped(1, 20).describe('1~20'),
       潮感: Clamped(1, 20).describe('1~20, 察觉潮与雾的能力'),
       口才: Clamped(1, 20).describe('1~20'),
-      铜钱: AtLeast(0, '铜钱不能为负').describe('不能透支; 单回合最多增加 80'),
+      铜钱: AtLeast(0, '铜钱不能为负').describe('不能透支'),
       状态: z.array(Text).prefault([]).describe('状态标签, 如 寒颤、湿冷、困倦; 用 VariablePatch 增删'),
       提灯: z.looseObject({
         点亮: z.boolean().describe('开关用 VariablePatch 的 toggle'),

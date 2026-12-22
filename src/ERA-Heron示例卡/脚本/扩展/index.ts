@@ -7,6 +7,9 @@
  * 重要约束: 钩子、工具、公式函数、条目过滤器都必须是同步纯函数, 只读 ctx.
  * 历史楼层会被反复重算, 随机数只用 ctx.random(), 三角函数只用 ctx.math, 结果才能逐位一致.
  * 不要在 era:writeDone 里回写变量.
+ *
+ * 每回合限幅、按等级推算上限、用光的物品移除这类简单规则不写在这里,
+ * 见 index.yaml 的角色卡变量 ERA字段规则. 钩子只做字段规则做不到的事.
  */
 import {
   registerEraEntryFilter,
@@ -18,11 +21,10 @@ import {
 import { Schema } from '../../schema';
 import {
   attributeModifier,
-  COIN_STEP_LIMIT,
   decideDynamicEntry,
-  FAVOR_STEP_LIMIT,
   OMEN_ENTER,
   OMEN_LEAVE,
+  PERSON_ALIASES,
   REEF_FLOOD_TIDE,
   REEF_TIDE,
   SHORE_LOOT,
@@ -140,15 +142,15 @@ function advanceWorld(ctx: Era.AfterApplyContext) {
     addStatus(stat, '湿冷');
   }
 
-  // 7. 升级与上限
+  // 7. 升级. 上限由字段规则按等级推算, 在钩子之前已经算好; 这里升了级, 先跟着加上, 钩子之后规则会再核对一遍
   while (hero.等级 < 20 && hero.历练 >= hero.等级 * 30) {
     hero.历练 -= hero.等级 * 30;
     hero.等级 += 1;
     hero.生命 += 10;
+    hero.生命上限 += 10;
     hero.心力 += 5;
+    hero.心力上限 += 5;
   }
-  hero.生命上限 = 60 + hero.等级 * 10;
-  hero.心力上限 = 40 + hero.等级 * 5;
   hero.生命 = _.clamp(hero.生命, 0, hero.生命上限);
   hero.心力 = _.clamp(hero.心力, 0, hero.心力上限);
   if (hero.生命 <= hero.生命上限 * 0.25) {
@@ -157,10 +159,11 @@ function advanceWorld(ctx: Era.AfterApplyContext) {
     removeStatus(stat, '重伤');
   }
 
-  // 8. 用光的非信物物品从背包移除 (模型常写 "-=1" 而忘了删除)
-  for (const [name, item] of Object.entries<any>(stat.背包 ?? {})) {
-    if (!name.startsWith('$') && item?.数量 === 0 && item.类别 !== '信物') {
-      delete stat.背包[name];
+  // 8. 模型改了某人的好感, 就是打过交道了 (模型常忘了写 见过). 只认模型写的, 界面与工具的改动不算
+  for (const [name, person] of Object.entries<any>(stat.人物 ?? {})) {
+    const before = (ctx.old_stat as any)?.人物?.[name];
+    if (before && !person.见过 && ctx.changedBy(['人物', name, '好感']).includes('text')) {
+      person.见过 = true;
     }
   }
 
@@ -173,70 +176,41 @@ function advanceWorld(ctx: Era.AfterApplyContext) {
 }
 
 /**
- * before 钩子: 单条指令限幅, 演示“执行前改写指令”及 2.0.4 新增的 command.origin 来源识别.
- * 它不是反作弊: 同一回复里重复写多条仍会累加, $expr 也不处理.
- * 利用 command.origin !== 'api' 只限制非旁路写入 (模型正文、工具、钩子), 界面通过 Era.commit/applyText 提交的合法数值不会被误压.
+ * before 钩子: 执行之前改写指令, 把人名的简称归一成变量里的名字.
+ * 变量里已经有叫这个名字的人时 (旧聊天可能留下过) 不动, 免得改错对象.
  */
-function limitSwings(ctx: Era.BeforeApplyContext) {
-  const old = ctx.old_stat as any;
-  /** 把一次修改限制在 [-down, +up] 之内 */
-  const limit = (value: unknown, current: number | undefined, up: number, down: number): unknown => {
-    if (typeof value === 'string') {
-      const match = value.trim().match(/^([+-])=\s*([+-]?\d+(?:\.\d+)?)$/);
-      if (!match) {
-        return value;
-      }
-      const delta = (match[1] === '+' ? 1 : -1) * Number(match[2]);
-      const clamped = _.clamp(delta, -down, up);
-      return clamped === delta ? value : `+=${clamped}`;
-    }
-    if (typeof value === 'number' && typeof current === 'number') {
-      return current + _.clamp(value - current, -down, up);
-    }
-    return value;
-  };
-  // 铜钱只限制收入 (支出由结构的“不能透支”把关); 好感两个方向都限制
-  const coin = (value: unknown) => limit(value, old?.主角?.铜钱, COIN_STEP_LIMIT, Number.MAX_SAFE_INTEGER);
-  const favor = (name: string, value: unknown) =>
-    limit(value, old?.人物?.[name]?.好感, FAVOR_STEP_LIMIT, FAVOR_STEP_LIMIT);
+function normalizeNames(ctx: Era.BeforeApplyContext) {
+  const known = (ctx.old_stat as any)?.人物 ?? {};
+  const fullName = (name: string): string => (known[name] === undefined ? (PERSON_ALIASES[name] ?? name) : name);
+  const fixPath = (path: unknown): unknown =>
+    typeof path === 'string'
+      ? path.replace(/^(\/?人物[/.])([^/.]+)/, (_all, head: string, name: string) => head + fullName(name))
+      : path;
 
   for (const command of ctx.commands) {
-    // 2.0.4: 界面按钮的旁路写入 origin === 'api', 不受模型单回合涨幅限幅影响
-    if (command.origin === 'api') {
+    if (command.type === 'patch') {
+      for (const operation of command.data.flat()) {
+        operation.path = fixPath(operation.path);
+        if (operation.from !== undefined) {
+          operation.from = fixPath(operation.from);
+        }
+      }
       continue;
     }
-    if (command.type === 'edit') {
-      for (const block of command.data) {
-        if (block?.主角?.铜钱 !== undefined) {
-          block.主角.铜钱 = coin(block.主角.铜钱);
-        }
-        for (const [name, person] of Object.entries<any>(block?.人物 ?? {})) {
-          if (person?.好感 !== undefined) {
-            person.好感 = favor(name, person.好感);
-          }
-        }
+    if (command.type === 'call') {
+      continue;
+    }
+    for (const block of command.data) {
+      if (!_.isPlainObject(block?.人物)) {
+        continue;
       }
-    } else if (command.type === 'patch') {
-      for (const operation of command.data.flat()) {
-        const path = String(operation?.path ?? '')
-          .replace(/^\//, '')
-          .split(/[/.]/);
-        const person = path[0] === '人物' && path[2] === '好感' ? path[1] : null;
-        const is_coin = path[0] === '主角' && path[1] === '铜钱';
-        if (!person && !is_coin) {
-          continue;
-        }
-        if (String(operation.op ?? '').toLowerCase() === 'delta') {
-          const delta = Number(String(operation.value).replace(/^\+=/, ''));
-          if (Number.isFinite(delta)) {
-            operation.value = person
-              ? _.clamp(delta, -FAVOR_STEP_LIMIT, FAVOR_STEP_LIMIT)
-              : Math.min(delta, COIN_STEP_LIMIT);
-          }
-        } else if (typeof operation.value === 'number') {
-          operation.value = person ? favor(person, operation.value) : coin(operation.value);
-        }
+      const people: Record<string, any> = {};
+      for (const [name, value] of Object.entries<any>(block.人物)) {
+        const target = fullName(name);
+        // 同一条指令里简称和全名都写了: 合在一起
+        people[target] = _.isPlainObject(people[target]) && _.isPlainObject(value) ? { ...people[target], ...value } : value;
       }
+      block.人物 = people;
     }
   }
 }
@@ -339,7 +313,7 @@ function registerTools() {
 
 function registerAll() {
   registerEraSchema(Schema);
-  registerEraHook('before', '蜃湾.单回合限额', limitSwings);
+  registerEraHook('before', '蜃湾.人名归一', normalizeNames);
   registerEraHook('after', '蜃湾.时间与潮汐', advanceWorld);
   registerTools();
   // 自定义公式函数: 模型可以在 $expr 里直接写 加值(主角.身手)
@@ -349,7 +323,7 @@ function registerAll() {
     version: 1,
   });
   // 原生聊天 (酒馆发送按钮、滑动、/trigger) 与分步更新、正文前规划走这个过滤器;
-  // 同层界面用 generate() 发起回合: ERA 2.0.8 起同样运行这个过滤器; 更早的版本不运行, 前端调用同一个 decideDynamicEntry 注入
+  // 同层界面用 generate() 发起的回合同样运行这个过滤器 (酒馆助手 4.10.0 以上)
   registerEraEntryFilter('蜃湾.区域与阶段', (entry, ctx) => decideDynamicEntry(String(entry.name ?? ''), ctx.stat));
 }
 

@@ -1,10 +1,10 @@
 # yaml-language-server: $schema=https://testingcf.jsdelivr.net/gh/StageDog/tavern_sync/dist/schema/character.zh.json
 # 《蜃湾异闻》: ERA-Heron 官方示例角色卡. 拆卡指南见仓库根目录 README.md
 头像: 头像.png
-版本: '2.1.7'
+版本: '2.2.0'
 作者: 白鹭辞
 备注: |-
-  《蜃湾异闻》: 潮雾海港的探索 RPG, ERA-Heron 官方示例卡（按 2.0.14 制作）。
+  《蜃湾异闻》: 潮雾海港的探索 RPG, ERA-Heron 官方示例卡（按 2.1.0 制作）。
   打开本卡后默认全屏沉浸界面，支持「全屏沉浸 / 嵌入聊天 / 收起」三态切换 (Esc 可退出全屏)。开场左右滑动可换开局。
   需要酒馆助手、开启角色卡局部正则与角色脚本。
 
@@ -234,7 +234,7 @@
         启用: true
         类型: 脚本
         内容: |-
-          import 'https://testingcf.jsdelivr.net/gh/Bailuci/ERA-Heron@v2.0.14/artifact/bundle.js';
+          import 'https://testingcf.jsdelivr.net/gh/Bailuci/ERA-Heron@v2.1.0/artifact/bundle.js';
         # ERA 脚本设置存放在 ERA 脚本自己的脚本变量里, 随卡携带
         数据:
           数组内保留对象: true
@@ -256,7 +256,16 @@
         类型: 脚本
         文件: 构建/同层前端.js
     变量:
-      ERA最低版本: '2.0.4'
+      ERA最低版本: '2.1.0'
+      # 字段规则: 不用写脚本的简单规矩. 每回合、只写一次 只管模型写的, 界面按钮和工具不受限
+      ERA字段规则:
+        主角.铜钱: { 每回合: [null, 80] } # 一回合最多进账 80, 花钱不限 (不能透支由 schema 把关)
+        主角.生命上限: { 自动计算: 60 + 等级 * 10 }
+        主角.心力上限: { 自动计算: 40 + 等级 * 5 }
+        主角.状态: { 最多保留: 8 }
+        背包.*: { 用完删除: 数量 } # 信物带 $meta.necessary, 不会被移除
+        人物.*.好感: { 每回合: 10 }
+        人物.*.初见: { 只写一次: true }
       # 分步更新的推荐值: 不写“变量更新方式”, 是否分步更新仍由玩家决定
       ERA分步更新:
         重试次数: 2

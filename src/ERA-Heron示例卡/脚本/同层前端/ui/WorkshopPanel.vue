@@ -7,11 +7,11 @@
     <button type="button" class="chip accent" :disabled="running" @click="run">{{ running ? '检查中…' : '运行全套自检' }}</button>
 
     <template v-if="report">
-      <h4>ERA 版本与 2.0.4 特性</h4>
+      <h4>ERA 版本与特性</h4>
       <div class="card">
         <p>
           <strong>ERA-Heron {{ report.version }}</strong> ·
-          <span :class="report.versionOk ? 'good' : 'bad'">requireEra('2.0.4'): {{ report.versionOk ? '通过' : '未通过' }}</span>
+          <span :class="report.versionOk ? 'good' : 'bad'">requireEra('2.1.0'): {{ report.versionOk ? '通过' : '未通过' }}</span>
         </p>
         <p class="muted" style="font-size: 12px">
           分步更新: {{ report.extraSettings.extra ? '开启' : '关闭' }} · 正文前规划: {{ report.extraSettings.plan ? '开启' : '关闭' }}
@@ -70,7 +70,7 @@
     <h4>核心模式速查</h4>
     <div class="card formula-list">
       <div class="formula-item"><strong>全屏层级隔离：</strong>覆盖层 <code>z-index: 20000</code> &lt; ERA 面板 <code>30000</code>，全屏时仍可打开 ERA 工作台。</div>
-      <div class="formula-item"><strong>防重入与原子写入：</strong>界面操作走 <code>Era.commit(..., { atomic: true, key })</code>，<code>origin === 'api'</code> 免受单回合涨幅限幅误伤。</div>
+      <div class="formula-item"><strong>防重入与原子写入：</strong>界面操作走 <code>Era.commit(..., { atomic: true, key })</code>，界面写入不受 <code>ERA字段规则</code> 的每回合限幅约束。</div>
       <div class="formula-item"><strong>确定性重算：</strong>钩子与工具统一使用 <code>ctx.random()</code> 和 <code>ctx.math</code>，删楼与切换后经 <code>Era.sync('auto')</code> 一致重算。</div>
     </div>
   </div>

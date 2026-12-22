@@ -29,6 +29,7 @@
             </div>
             <strong>{{ person.好感 }}</strong>
           </div>
+          <small v-if="person.初见" class="muted">初见：{{ person.初见 }}</small>
           <small class="muted">{{ clueHint(name, person.好感) }}</small>
         </template>
       </li>

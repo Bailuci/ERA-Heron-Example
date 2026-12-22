@@ -20,11 +20,12 @@
 
 - **集合用对象，不用数组。** 背包、人物写成 `{ "物品名": {...} }`。对象的增删能精确回滚，模型也不容易写错下标。只有顺序有意义、元素又是简单值时才用数组（本卡的 `主角.状态`）。
 - **键名就是说明。** 用看得懂的中文名，不要缩写；键名里不要有 `.`、`[`、`]`。
-- **能算出来的不交给模型。** 时间进位、上限、派生值放进钩子；要模型当场计算或掷骰的用 `$expr`。
+- **能算出来的不交给模型。** 按公式推算的上限、每回合限幅、只写一次、只留最近几条、用完移除，先用角色卡变量 `ERA字段规则`（[写法](https://github.com/Bailuci/ERA-Heron/blob/main/doc/09-字段规则.md)，ERA 2.1.0 起），不用写脚本；时间进位、天气这类再写钩子；要模型当场计算或掷骰的用 `$expr`。
+- **同一个字段不要字段规则和钩子两边都限幅。** 钩子想放行的大幅变化，会先被字段规则压回去。
 - **不让模型改的字段**，三选一：schema 里固定、`_` 开头并开启脚本设置 `下划线只读`、`$meta.updatable: false`。
 - **不让模型删的节点**用 `$meta.necessary`（`self` / `children` / `all`）。2.0.3 起新建的聊天里，删掉或整个覆盖一个对象时，里面受保护的内容也算数。
 
-本卡：`initvar.yaml` 的 `$template`、`schema.ts` 的 `.meta({ era })`、`_姓名` / `_出身`。
+本卡：`initvar.yaml` 的 `$template`、`schema.ts` 的 `.meta({ era })`、`_姓名` / `_出身`、`index.yaml` 的 `ERA字段规则`。
 
 ## 3. 变量结构（schema）
 
@@ -57,7 +58,7 @@
 
 - **写变量用 `Era.commit`**（或模板 store 的 `commit`），要么全成功要么全不生效时加 `atomic: true`，只能生效一次的操作加幂等键 `key`。
 - **改楼层正文用 `Era.setMessageText`**，它会保留 ERA 写在正文里的块。不要直接用 `setChatMessages` 改正文。
-- **脚本删楼、切 swipe 之后先 `await Era.sync()`**：酒馆助手的这些接口不通知 ERA。
+- **脚本删楼、切 swipe 之后先 `await Era.sync()`**：酒馆助手的这些接口不通知 ERA。建楼、删楼可以直接用 ERA-Heron `开发工具/era_front.ts` 的 `appendFloor`、`deleteFloors`。
 - **自己调用 `generate()` 的前端**要自己补上：规划结算的注入（`Era.extra.planInjection`）、分步更新（`Era.extra.autoRun`）。条目过滤器在 ERA 2.0.8 起会在 `generate()` 里自动运行（需要酒馆助手 4.10.0 以上；`generateRaw()` 不运行）；要兼容更早的版本，用 `Era.features.includes('generateFilters')` 判断，没有时自己按同样的规则拼条目。
 - 楼层状态栏：最新楼监听 `era:writeDone`，旧楼用 `Era.getVarsAt` 读那一楼当时的值。
 
@@ -81,10 +82,10 @@
 
 ## 9. 版本
 
-- **导入地址写死版本号**，例如 `@v2.0.14`。升级前看 ERA-Heron 的[更新日志](https://github.com/Bailuci/ERA-Heron/blob/main/更新日志.md)里的“升级须知”。
+- **导入地址写死版本号**，例如 `@v2.1.0`。升级前看 ERA-Heron 的[更新日志](https://github.com/Bailuci/ERA-Heron/blob/main/更新日志.md)里的“升级须知”。
 - **声明最低版本**：角色卡变量写 `ERA最低版本`，玩家的 ERA 太旧时会提示；前端再用 `requireEra()` 和 `Era.features` 检查具体能力。填你实际依赖并测过的版本。
 
-本卡：`ERA最低版本: '2.0.4'`，同层界面启动时 `requireEra('2.0.4')`。
+本卡：`ERA最低版本: '2.1.0'`，同层界面启动时 `requireEra('2.1.0')`。
 
 ## 10. 发布前自测
 

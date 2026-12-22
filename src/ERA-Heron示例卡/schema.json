@@ -163,13 +163,18 @@
         "type": "object",
         "properties": {
           "好感": {
-            "description": "-100~100, 单回合变化不超过 10",
+            "description": "-100~100",
             "default": 0,
             "$ref": "#/$defs/__schema41"
           },
           "印象": {
             "description": "这个人此刻对主角的看法, 一句话",
             "default": "素未谋面",
+            "$ref": "#/$defs/__schema20"
+          },
+          "初见": {
+            "description": "第一次见面是什么时候、在哪里, 例如 第1天傍晚, 鱼市",
+            "default": "",
             "$ref": "#/$defs/__schema20"
           },
           "所在": {
@@ -401,7 +406,7 @@
       "$ref": "#/$defs/__schema3"
     },
     "__schema27": {
-      "description": "系统按等级推算",
+      "description": "按等级推算",
       "$ref": "#/$defs/__schema3"
     },
     "__schema28": {
@@ -409,7 +414,7 @@
       "$ref": "#/$defs/__schema3"
     },
     "__schema29": {
-      "description": "系统按等级推算",
+      "description": "按等级推算",
       "$ref": "#/$defs/__schema3"
     },
     "__schema30": {
@@ -425,7 +430,7 @@
       "$ref": "#/$defs/__schema3"
     },
     "__schema33": {
-      "description": "不能透支; 单回合最多增加 80",
+      "description": "不能透支",
       "$ref": "#/$defs/__schema34"
     },
     "__schema34": {
