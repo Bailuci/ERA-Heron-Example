@@ -2,7 +2,7 @@
  * 回合相关的酒馆操作: 读取 ERA 分步更新设置、组装 generate() 的历史与注入.
  * 建楼、删楼并等 ERA 算完用 util/era_front.ts.
  */
-import { decideDynamicEntry, DYNAMIC_ENTRY_PATTERN } from '../../../共享/规则';
+import { decideDynamicEntry, isDynamicEntry } from '../../../共享/条目';
 import { cleanStory, replaceNames } from './story';
 
 export type ExtraSettings = { extra: boolean; plan: boolean };
@@ -33,17 +33,22 @@ export function buildHistory(until_exclusive: number, limit = 30): { role: 'user
  * 按条目过滤器的同一个判定函数挑出这一回合的动态条目, 在工坊页显示. 酒馆助手低于 4.10.0 时 ERA 不能在
  * generate() 里运行过滤器, 那时由前端把它们注入提示词. 世界书文件里的开关保持关闭, 只读不写.
  */
-export async function collectDynamicEntries(stat: any): Promise<{ names: string[]; content: string }> {
+export async function collectDynamicEntries(stat: any, action = ''): Promise<{ names: string[]; content: string }> {
   const book = getCharWorldbookNames('current').primary;
   if (!book) {
     return { names: [], content: '' };
   }
   const entries = (await getWorldbook(book))
-    .filter(entry => DYNAMIC_ENTRY_PATTERN.test(entry.name))
+    .filter(entry => isDynamicEntry(entry.name))
     .sort((a, b) => a.position.order - b.position.order);
+  // 与 ERA 在主生成里给过滤器的参数一致: 最近两楼的原文加本回合输入
+  const last = getLastMessageId();
+  const recent = last < 0 ? [] : getChatMessages(`${Math.max(0, last - 1)}-${last}`);
+  const ctx = { stat, text: [...recent.map(floor => floor.message), action].join('\n'), purpose: 'main' as const };
+  const env = { extraUpdate: readExtraSettings().extra };
   const picked: { name: string; content: string }[] = [];
   for (const entry of entries) {
-    const decision = decideDynamicEntry(entry.name, stat);
+    const decision = decideDynamicEntry(entry.name, ctx, env);
     if (decision === true) {
       picked.push({ name: entry.name, content: entry.content });
     } else if (typeof decision === 'string') {

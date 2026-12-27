@@ -16,6 +16,19 @@ export const OMEN_LEAVE = 30;
 /** 潮汐周期 (小时), 比 12 略长, 所以每天的低潮时刻会往后挪 */
 export const TIDE_PERIOD = 12.4;
 
+/** 按权重抽取一项; random() 返回 [0, 1). 钩子与工具只传 ctx.random */
+export function pickWeighted<T>(entries: readonly (readonly [T, number])[], random: () => number): T {
+  const total = entries.reduce((sum, [, weight]) => sum + weight, 0);
+  let roll = random() * total;
+  for (const [value, weight] of entries) {
+    roll -= weight;
+    if (roll < 0) {
+      return value;
+    }
+  }
+  return entries[entries.length - 1][0];
+}
+
 /** 模型常用的简称 → 变量里的人名. 前置钩子按它归一, 否则“阿满”会在人物里多出一个人 */
 export const PERSON_ALIASES: Readonly<Record<string, string>> = {
   望潮: '崔望潮',
@@ -76,46 +89,6 @@ export const SHORE_LOOT = [
   { name: '刻名铜钮', category: '回潮物', note: '背面刻着一个姓名, 有的被人刮掉过', weight: 3 },
   { name: '湿透的家书', category: '回潮物', note: '墨迹洇开, 收信人的名字还认得出', weight: 2 },
 ] as const;
-
-/** 由前端 generate() 注入、由条目过滤器在原生生成时选择的动态条目名字特征 */
-export const DYNAMIC_ENTRY_PATTERN = /\[(?:区域:[^\]]+|阶段:[^\]]+|潮汐告示)\]/;
-
-/**
- * 动态条目的唯一判定逻辑.
- * - 返回 true / false: 纳入 / 排除 (世界书文件里这些条目都是关闭的)
- * - 返回字符串: 纳入并替换内容
- * - 返回 undefined: 不表态
- */
-export function decideDynamicEntry(name: string, stat: any): boolean | string | undefined {
-  const area = stat?.世界?.区域;
-  const phase = stat?.世界?.阶段;
-  const area_match = name.match(/\[区域:([^\]]+)\]/);
-  if (area_match) {
-    return area_match[1] === area;
-  }
-  const phase_match = name.match(/\[阶段:([^\]]+)\]/);
-  if (phase_match) {
-    return phase_match[1] === phase;
-  }
-  if (name.includes('[潮汐告示]')) {
-    return describeTideBoard(stat);
-  }
-  return undefined;
-}
-
-/** 潮汐告示牌: 过滤器返回的动态文本 */
-export function describeTideBoard(stat: any): string {
-  const world = stat?.世界 ?? {};
-  const time = stat?.时间 ?? {};
-  const reef = typeof world.潮位 === 'number' && world.潮位 <= REEF_TIDE ? '露出, 可以下去' : '淹在水下';
-  return [
-    '<潮汐告示牌>',
-    `第 ${time.天 ?? '?'} 天 ${time.时 ?? '?'} 时 (${world.时段 ?? '?'}), 天气${world.天气 ?? '?'}`,
-    `潮位 ${world.潮位 ?? '?'} (${world.潮况 ?? '?'}), 沉钟礁礁盘${reef}`,
-    `雾兆 ${world.雾兆 ?? '?'}/100, 当前为${world.阶段 ?? '?'}`,
-    '</潮汐告示牌>',
-  ].join('\n');
-}
 
 /** 状态标签的展示说明 */
 export const STATUS_HINTS: Record<string, string> = {

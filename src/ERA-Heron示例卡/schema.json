@@ -53,11 +53,8 @@
         "时": {
           "$ref": "#/$defs/__schema12"
         },
-        "已结算": {
-          "$ref": "#/$defs/__schema14"
-        },
         "休整日": {
-          "$ref": "#/$defs/__schema15"
+          "$ref": "#/$defs/__schema14"
         }
       },
       "required": [
@@ -65,7 +62,7 @@
         "时"
       ],
       "additionalProperties": {
-        "$ref": "#/$defs/__schema16"
+        "$ref": "#/$defs/__schema15"
       },
       "era": {
         "necessary": "self"
@@ -75,49 +72,49 @@
       "type": "object",
       "properties": {
         "_姓名": {
-          "$ref": "#/$defs/__schema17"
+          "$ref": "#/$defs/__schema16"
         },
         "_出身": {
-          "$ref": "#/$defs/__schema21"
+          "$ref": "#/$defs/__schema20"
         },
         "身份": {
-          "$ref": "#/$defs/__schema22"
+          "$ref": "#/$defs/__schema21"
         },
         "等级": {
-          "$ref": "#/$defs/__schema23"
+          "$ref": "#/$defs/__schema22"
         },
         "历练": {
-          "$ref": "#/$defs/__schema24"
+          "$ref": "#/$defs/__schema23"
         },
         "生命": {
-          "$ref": "#/$defs/__schema26"
+          "$ref": "#/$defs/__schema25"
         },
         "生命上限": {
-          "$ref": "#/$defs/__schema27"
+          "$ref": "#/$defs/__schema26"
         },
         "心力": {
-          "$ref": "#/$defs/__schema28"
+          "$ref": "#/$defs/__schema27"
         },
         "心力上限": {
-          "$ref": "#/$defs/__schema29"
+          "$ref": "#/$defs/__schema28"
         },
         "身手": {
-          "$ref": "#/$defs/__schema30"
+          "$ref": "#/$defs/__schema29"
         },
         "潮感": {
-          "$ref": "#/$defs/__schema31"
+          "$ref": "#/$defs/__schema30"
         },
         "口才": {
-          "$ref": "#/$defs/__schema32"
+          "$ref": "#/$defs/__schema31"
         },
         "铜钱": {
-          "$ref": "#/$defs/__schema33"
+          "$ref": "#/$defs/__schema32"
         },
         "状态": {
-          "$ref": "#/$defs/__schema35"
+          "$ref": "#/$defs/__schema34"
         },
         "提灯": {
-          "$ref": "#/$defs/__schema37"
+          "$ref": "#/$defs/__schema36"
         }
       },
       "required": [
@@ -137,7 +134,7 @@
         "提灯"
       ],
       "additionalProperties": {
-        "$ref": "#/$defs/__schema38"
+        "$ref": "#/$defs/__schema37"
       },
       "era": {
         "necessary": "self"
@@ -150,7 +147,7 @@
       },
       "description": "随身物品, 键是物品名",
       "default": {},
-      "$ref": "#/$defs/__schema39"
+      "$ref": "#/$defs/__schema38"
     },
     "人物": {
       "default": {},
@@ -165,17 +162,17 @@
           "好感": {
             "description": "-100~100",
             "default": 0,
-            "$ref": "#/$defs/__schema41"
+            "$ref": "#/$defs/__schema40"
           },
           "印象": {
             "description": "这个人此刻对主角的看法, 一句话",
             "default": "素未谋面",
-            "$ref": "#/$defs/__schema20"
+            "$ref": "#/$defs/__schema19"
           },
           "初见": {
             "description": "第一次见面是什么时候、在哪里, 例如 第1天傍晚, 鱼市",
             "default": "",
-            "$ref": "#/$defs/__schema20"
+            "$ref": "#/$defs/__schema19"
           },
           "所在": {
             "default": "不明",
@@ -209,7 +206,7 @@
           "状态": {
             "description": "可领取由系统在进度达标时设置",
             "default": "未接",
-            "$ref": "#/$defs/__schema42"
+            "$ref": "#/$defs/__schema41"
           },
           "进度": {
             "default": 0,
@@ -225,7 +222,7 @@
           },
           "简述": {
             "default": "",
-            "$ref": "#/$defs/__schema20"
+            "$ref": "#/$defs/__schema19"
           }
         },
         "additionalProperties": {}
@@ -235,13 +232,13 @@
       "type": "object",
       "properties": {
         "讨价": {
-          "$ref": "#/$defs/__schema43"
+          "$ref": "#/$defs/__schema42"
         },
         "赶海收成": {
-          "$ref": "#/$defs/__schema44"
+          "$ref": "#/$defs/__schema43"
         },
         "受寒损耗": {
-          "$ref": "#/$defs/__schema45"
+          "$ref": "#/$defs/__schema44"
         }
       },
       "required": [
@@ -250,12 +247,17 @@
         "受寒损耗"
       ],
       "additionalProperties": {
-        "$ref": "#/$defs/__schema46"
+        "$ref": "#/$defs/__schema45"
       },
       "era": {
         "updatable": false
       },
       "description": "作者定义的公式, 不可修改"
+    },
+    "_ledger": {
+      "description": "系统账本, 不要修改",
+      "default": {},
+      "$ref": "#/$defs/__schema46"
     }
   },
   "required": [
@@ -352,102 +354,97 @@
       "$ref": "#/$defs/__schema3"
     },
     "__schema14": {
-      "description": "系统记账用, 不要修改",
-      "default": -1,
-      "$ref": "#/$defs/__schema3"
-    },
-    "__schema15": {
       "description": "最近一次休整的天数, 由界面记录",
       "default": 0,
       "$ref": "#/$defs/__schema3"
     },
-    "__schema16": {},
-    "__schema17": {
+    "__schema15": {},
+    "__schema16": {
       "description": "只读",
-      "$ref": "#/$defs/__schema20"
+      "$ref": "#/$defs/__schema19"
     },
-    "__schema18": {
+    "__schema17": {
       "type": "string"
     },
-    "__schema19": {
+    "__schema18": {
       "type": "number"
     },
-    "__schema20": {
+    "__schema19": {
       "anyOf": [
         {
-          "$ref": "#/$defs/__schema18"
+          "$ref": "#/$defs/__schema17"
         },
         {
-          "$ref": "#/$defs/__schema19"
+          "$ref": "#/$defs/__schema18"
         }
       ]
     },
-    "__schema21": {
+    "__schema20": {
       "description": "只读",
-      "$ref": "#/$defs/__schema20"
+      "$ref": "#/$defs/__schema19"
+    },
+    "__schema21": {
+      "description": "当前别人怎么称呼主角",
+      "$ref": "#/$defs/__schema19"
     },
     "__schema22": {
-      "description": "当前别人怎么称呼主角",
-      "$ref": "#/$defs/__schema20"
-    },
-    "__schema23": {
       "description": "由系统按历练提升",
       "$ref": "#/$defs/__schema3"
     },
-    "__schema24": {
+    "__schema23": {
       "description": "检定时由工具增加, 剧情中的重要经历可加 5~15",
-      "$ref": "#/$defs/__schema25"
+      "$ref": "#/$defs/__schema24"
     },
-    "__schema25": {
+    "__schema24": {
       "$ref": "#/$defs/__schema3"
     },
-    "__schema26": {
+    "__schema25": {
       "description": "超过上限由系统压回",
       "$ref": "#/$defs/__schema3"
     },
-    "__schema27": {
+    "__schema26": {
       "description": "按等级推算",
       "$ref": "#/$defs/__schema3"
     },
-    "__schema28": {
+    "__schema27": {
       "description": "被雾影搅扰、受惊时下降",
       "$ref": "#/$defs/__schema3"
     },
-    "__schema29": {
+    "__schema28": {
       "description": "按等级推算",
       "$ref": "#/$defs/__schema3"
     },
-    "__schema30": {
+    "__schema29": {
       "description": "1~20",
       "$ref": "#/$defs/__schema3"
     },
-    "__schema31": {
+    "__schema30": {
       "description": "1~20, 察觉潮与雾的能力",
       "$ref": "#/$defs/__schema3"
     },
-    "__schema32": {
+    "__schema31": {
       "description": "1~20",
       "$ref": "#/$defs/__schema3"
     },
-    "__schema33": {
+    "__schema32": {
       "description": "不能透支",
-      "$ref": "#/$defs/__schema34"
+      "$ref": "#/$defs/__schema33"
     },
-    "__schema34": {
+    "__schema33": {
       "$ref": "#/$defs/__schema3"
     },
-    "__schema35": {
+    "__schema34": {
       "description": "状态标签, 如 寒颤、湿冷、困倦; 用 VariablePatch 增删",
       "default": [],
-      "$ref": "#/$defs/__schema36"
+      "$ref": "#/$defs/__schema35"
     },
-    "__schema36": {
+    "__schema35": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/__schema20"
+        "$ref": "#/$defs/__schema19"
       }
     },
-    "__schema37": {
+    "__schema36": {
       "type": "object",
       "properties": {
         "点亮": {
@@ -465,8 +462,8 @@
       ],
       "additionalProperties": {}
     },
-    "__schema38": {},
-    "__schema39": {
+    "__schema37": {},
+    "__schema38": {
       "type": "object",
       "propertyNames": {
         "type": "string",
@@ -477,7 +474,7 @@
         "properties": {
           "数量": {
             "description": "持有数量, 不能为负",
-            "$ref": "#/$defs/__schema40"
+            "$ref": "#/$defs/__schema39"
           },
           "类别": {
             "default": "杂物",
@@ -492,7 +489,7 @@
           },
           "备注": {
             "default": "",
-            "$ref": "#/$defs/__schema20"
+            "$ref": "#/$defs/__schema19"
           }
         },
         "required": [
@@ -501,13 +498,13 @@
         "additionalProperties": {}
       }
     },
+    "__schema39": {
+      "$ref": "#/$defs/__schema3"
+    },
     "__schema40": {
       "$ref": "#/$defs/__schema3"
     },
     "__schema41": {
-      "$ref": "#/$defs/__schema3"
-    },
-    "__schema42": {
       "type": "string",
       "enum": [
         "未接",
@@ -516,18 +513,48 @@
         "已完成"
       ]
     },
-    "__schema43": {
+    "__schema42": {
       "description": "call() 参数: a=标价, b=苏阿满好感",
-      "$ref": "#/$defs/__schema20"
+      "$ref": "#/$defs/__schema19"
+    },
+    "__schema43": {
+      "description": "call() 参数: a=潮感",
+      "$ref": "#/$defs/__schema19"
     },
     "__schema44": {
-      "description": "call() 参数: a=潮感",
-      "$ref": "#/$defs/__schema20"
-    },
-    "__schema45": {
       "description": "call() 参数: a=雾的浓度 0~3, b=提灯是否点亮 (1 或 0)",
-      "$ref": "#/$defs/__schema20"
+      "$ref": "#/$defs/__schema19"
     },
-    "__schema46": {}
+    "__schema45": {},
+    "__schema46": {
+      "type": "object",
+      "properties": {
+        "已结算": {
+          "description": "上次结算到的时刻, 天*24+时",
+          "default": -1,
+          "$ref": "#/$defs/__schema3"
+        },
+        "点灯": {
+          "description": "上次结算时提灯是否点着",
+          "default": false,
+          "$ref": "#/$defs/__schema47"
+        },
+        "本回合": {
+          "description": "这一楼里系统结算了什么",
+          "default": [],
+          "$ref": "#/$defs/__schema48"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "__schema47": {
+      "type": "boolean"
+    },
+    "__schema48": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema19"
+      }
+    }
   }
 }

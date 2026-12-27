@@ -50,7 +50,7 @@
       <h4>当前动态世界书条目实时预览</h4>
       <div class="card">
         <p class="muted" style="font-size: 12px; margin-bottom: 6px">
-          由 <code>decideDynamicEntry</code> 内存过滤选出（世界书原开关始终为关）：
+          由 <code>decideDynamicEntry</code> 在内存里选出，这里是发给剧情模型的内容（世界书里的开关始终为关）：
         </p>
         <ul class="checks">
           <li v-for="name in report.liveDynamic.names" :key="name" class="good">✓ {{ name }}</li>

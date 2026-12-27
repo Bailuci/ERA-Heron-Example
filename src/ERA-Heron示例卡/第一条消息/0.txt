@@ -32,7 +32,6 @@
   "时间": {
     "天": 1,
     "时": 17,
-    "已结算": -1,
     "休整日": 0,
     "$meta": {
       "necessary": "self"
@@ -157,6 +156,11 @@
     "$meta": {
       "updatable": false
     }
+  },
+  "_ledger": {
+    "已结算": 41,
+    "点灯": false,
+    "本回合": []
   }
 }
 </VariableInsert>

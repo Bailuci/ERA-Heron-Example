@@ -174,7 +174,7 @@ export const useGameStore = defineStore('xinwan_game', () => {
   // ---------------------------------------------------------------- 回合
 
   async function callModel(action: string, historyEnd: number, summary: string): Promise<string> {
-    const dynamic = await collectDynamicEntries(Era.getCurrentVars().statWithoutMeta);
+    const dynamic = await collectDynamicEntries(Era.getCurrentVars().statWithoutMeta, action);
     lastInjected.value = dynamic.names;
     // ERA 在 generate() 里自己运行条目过滤器, 动态条目由世界书照常发出; 酒馆助手低于 4.10.0 时做不到, 要自己注入
     const eraFilters = Era.features?.includes('generateFilters') ?? false;
@@ -751,7 +751,7 @@ export const useGameStore = defineStore('xinwan_game', () => {
       工具检定: Era.hasTool('检定'),
       工具赶海: Era.hasTool('赶海'),
       公式函数加值: Era.hasExprFn('加值'),
-      条目过滤器: Era.hasEntryFilter('蜃湾.区域与阶段'),
+      条目过滤器: Era.hasEntryFilter('蜃湾.动态条目'),
     };
     const schema = await Era.checkSchema();
     // 试算一段故意越界的指令: 不写入, 看结构与保护会拦下什么

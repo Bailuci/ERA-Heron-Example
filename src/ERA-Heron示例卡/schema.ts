@@ -8,7 +8,8 @@
 // 4. describe() 的内容会经 {{ERA-schema}} 告诉模型; transform 里的范围模型看不到, 要写进 describe.
 // 5. 每回合涨跌多少、只写一次、按公式推算这类规则不写在结构里, 见 index.yaml 的角色卡变量 ERA字段规则;
 //    它们会自动附在 {{ERA-schema}} 后面告诉模型, 这里的 describe 不用再重复.
-// 6. .meta({ era }) 由 `pnpm era-init` 写成初始值里的 $meta.
+// 6. 钩子自己记的账放 _ledger, 不和给模型看的字段混在一起.
+// 7. .meta({ era }) 由 `pnpm era-init` 写成初始值里的 $meta.
 
 const AREA_VALUES = ['灯塔岬', '鱼市', '沉钟礁', '守潮会'] as const;
 
@@ -69,7 +70,6 @@ export const Schema = z.looseObject({
     .looseObject({
       天: AtLeast(1, '天数从 1 开始'),
       时: AtLeast(0, '时辰不能为负').describe('0~23; 直接累加经过的小时数, 超过 23 由系统进位'),
-      已结算: Num.prefault(-1).describe('系统记账用, 不要修改'),
       休整日: Num.prefault(0).describe('最近一次休整的天数, 由界面记录'),
     })
     .meta({ era: { necessary: 'self' } }),
@@ -108,5 +108,14 @@ export const Schema = z.looseObject({
       受寒损耗: Text.describe('call() 参数: a=雾的浓度 0~3, b=提灯是否点亮 (1 或 0)'),
     })
     .meta({ era: { updatable: false }, description: '作者定义的公式, 不可修改' }),
+  // 程序账本: 只给钩子和条目过滤器用. 下划线开头加上脚本设置“下划线只读”, 模型写不进来
+  _ledger: z
+    .looseObject({
+      已结算: Num.prefault(-1).describe('上次结算到的时刻, 天*24+时'),
+      点灯: z.boolean().prefault(false).describe('上次结算时提灯是否点着'),
+      本回合: z.array(Text).prefault([]).describe('这一楼里系统结算了什么'),
+    })
+    .prefault({})
+    .describe('系统账本, 不要修改'),
 });
 export type Schema = z.output<typeof Schema>;

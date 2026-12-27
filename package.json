@@ -10,6 +10,7 @@
     "era-init": "node era_init.mts",
     "test:era-init": "node --test era_init.test.mts",
     "sync": "node tavern_sync.mjs",
+    "test": "node --test tests/",
     "typecheck": "vue-tsc -p tsconfig.check.json"
   },
   "browserslist": [
